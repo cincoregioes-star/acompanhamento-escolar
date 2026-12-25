@@ -8,6 +8,8 @@ const ANOS={a6:['6º ano','ano6.js']};
 const DISC={por:'Português',mat:'Matemática',cie:'Ciências',his:'História',geo:'Geografia'};
 const PAINEL='https://cincoregioes-star.github.io/acompanhamento-escolar/';
 const SITE='https://cincoregioes-star.github.io/beberibe-em-blocos/';
+// TEMPORÁRIO: chave da escola fictícia, para testar com um toque. Deixe '' para tirar o botão.
+const TESTE='TESTE';
 const MINIMO=5;               // com menos alunos que isso no tema, o painel não sugere medida
 const RETOMAR=50,REFORCO=70;  // % de acerto na primeira tentativa que separa as medidas
 
@@ -47,7 +49,7 @@ function telaEntrada(erro=''){
   app.innerHTML=`<div class="porta"><div class="cartao"><img class="logo" src="arte/logo.webp" alt="Beberibe em Blocos"><h1>Painel do professor e da coordenação</h1>
   <form data-f="entrar"><label>Chave de acesso<input type="password" name="chave" autocomplete="current-password" placeholder="16 letras e números" required></label>
   <label class="marcar"><input type="checkbox" name="lembrar">Lembrar neste aparelho, só se ele for seu</label>
-  <p class="erro" role="alert">${esc(erro)}</p><button class="forte">Entrar</button><button type="button" data-a="demo">Ver demonstração</button></form>
+  <p class="erro" role="alert">${esc(erro)}</p><button class="forte">Entrar</button>${TESTE?'<button type="button" data-a="teste">Entrar na escola de teste</button>':''}<button type="button" data-a="demo">Ver demonstração</button></form>
   <p class="sub">A coordenação entrega a chave de cada professor.</p></div></div>`;
 }
 async function entrar(chave,lembrar){
@@ -123,9 +125,9 @@ function desenhar(){
   const eu=E.eu,co=eu.papel==='coordenador',tem=eu.turmas.length;
   const abas=eu.papel==='admin'?[['admin','Escolas']]:[['geral','Início'],...(tem?[['questoes','Questões'],['alunos','Alunos'],['turma','Códigos']]:[]),...(co?[['escola','Equipe']]:[])];
   const filtro=tem&&['geral','questoes','alunos','turma'].includes(E.aba);
-  app.innerHTML=`${E.demo?'<p class="demo"><b>Demonstração.</b> Escola, alunos e respostas inventados. Nada fica gravado.</p>':''}<div class="casca">
+  app.innerHTML=`${E.chave===TESTE&&TESTE?'<p class="demo"><b>Escola de teste.</b> Alunos inventados. Código livre para usar no jogo: <b>ALUNO222</b> (letra O, números 222)</p>':''}${E.demo?'<p class="demo"><b>Demonstração.</b> Escola, alunos e respostas inventados. Nada fica gravado.</p>':''}<div class="casca">
   <aside><img class="logo" src="arte/logo.webp" alt="Beberibe em Blocos"><nav class="${abas.length<2?'so':''}">${abas.map(([k,n])=>`<button data-a="aba" data-v="${k}" class="${E.aba===k?'sel':''}"${E.aba===k?' aria-current="page"':''}>${ic(k)}${n}</button>`).join('')}</nav>
-  <div class="conta"><p><b>${esc(eu.nome)}</b><small>${PAPEL[eu.papel]}${eu.escola?' · '+esc(eu.escola):''}</small></p>${E.demo?'':`<button data-a="minhaChave" aria-label="Trocar minha chave">${ic('chave')}<span>Trocar minha chave</span></button>`}<button data-a="sair" aria-label="Sair">${ic('sair')}<span>Sair</span></button></div></aside>
+  <div class="conta"><p><b>${esc(eu.nome)}</b><small>${PAPEL[eu.papel]}${eu.escola?' · '+esc(eu.escola):''}</small></p>${E.demo||E.chave===TESTE?'':`<button data-a="minhaChave" aria-label="Trocar minha chave">${ic('chave')}<span>Trocar minha chave</span></button>`}<button data-a="sair" aria-label="Sair">${ic('sair')}<span>Sair</span></button></div></aside>
   <div class="corpo"><div class="faixa">${filtro?`<select data-m="turma" aria-label="Turma">${eu.turmas.map(t=>`<option value="${t.id}"${t.id===E.turma?' selected':''}>${esc(t.nome)}</option>`).join('')}${tem>1?`<option value="0"${E.turma?'':' selected'}>Todas as turmas</option>`:''}</select>
   ${E.aba==='turma'?`<span class="fim"><button data-a="novaTurma">${ic('mais')}Nova turma</button></span>`:`<span class="pilulas" role="group" aria-label="Período">${[[0,'Tudo'],[30,'30 dias'],[7,'7 dias']].map(([v,n])=>`<button data-a="dias" data-v="${v}" class="${v===E.dias?'sel':''}" aria-pressed="${v===E.dias}">${n}</button>`).join('')}</span>
   ${E.aba==='geral'?'':`<select data-m="disc" aria-label="Disciplina"><option value="">Todas as disciplinas</option>${Object.entries(DISC).map(([k,n])=>`<option value="${k}"${k===E.disc?' selected':''}>${n}</option>`).join('')}</select>`}<span class="fim"><button data-a="atualizar">${ic('girar')}Atualizar</button><button data-a="csv">${ic('baixar')}Planilha</button></span>`}`:''}</div>
@@ -231,7 +233,8 @@ async function salvarFoco(foco){await chamar('bb_foco',{turma:E.turma,foco});tur
 // a janela aberta fica acima do recado, por isso o aviso vai no próprio botão
 async function copiar(t){const b=document.activeElement;try{await navigator.clipboard.writeText(t);if(b?.dataset.a){const h=b.innerHTML;b.textContent='✓ Copiado';setTimeout(()=>b.innerHTML=h,1800);}}catch{const e=janela.querySelector('.aviso');if(e)e.textContent='Não consegui copiar sozinho. Selecione a chave e copie.';}}
 const A={
-  demo:()=>{E.demo=true;E.turma=1;entrar('');},
+  teste:()=>{E.demo=false;return entrar(TESTE,false);},
+  demo:()=>{E.chave='';E.demo=true;E.turma=1;entrar('');},
   sair:()=>{if(!E.demo)esquecer();Object.assign(E,{demo:false,chave:'',eu:null,turma:0,linhas:[],alunos:[]});telaEntrada();},
   aba:v=>{E.aba=v;desenhar();scrollTo(0,0);},
   dias:v=>{E.dias=+v;return carregar();},
