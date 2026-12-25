@@ -32,7 +32,7 @@ const carregarAno=a=>anosProntos[a]??=new Promise((ok,erro)=>{
 
 /* ---------- chamadas ---------- */
 const chamar=(f,d={})=>E.demo?demo(f,d):NUVEM.chamar(f,{chave:E.chave,...d});
-const textoErro=e=>e.recusa?e.message:'Não consegui falar com o banco. Verifique a internet e tente de novo.';
+const textoErro=e=>e.recusa?e.message:e.semFuncao?'O banco de dados do painel ainda não foi criado. Rode o arquivo banco.sql no Supabase e tente de novo.':'Não consegui falar com o banco. Verifique a internet e tente de novo.';
 function recado(t){const r=$('#recado');r.textContent=t;r.style.display='block';clearTimeout(recado.t);recado.t=setTimeout(()=>r.style.display='none',4500);}
 async function tentar(fn){try{return await fn();}catch(e){console.error(e);recado(textoErro(e));}}
 
@@ -41,7 +41,7 @@ const guardada=()=>{try{return sessionStorage.bbChave||localStorage.bbChave||'';
 function guardar(chave,lembrar){try{sessionStorage.bbChave=chave;if(lembrar)localStorage.bbChave=chave;}catch{}}
 function esquecer(){try{delete sessionStorage.bbChave;delete localStorage.bbChave;}catch{}}
 function telaEntrada(erro=''){
-  app.innerHTML=`<div class="entrada cartao"><h1>Painel do professor e da coordenação</h1><p class="sub">Beberibe em Blocos</p>
+  app.innerHTML=`<div class="entrada cartao"><p class="jogo">Beberibe em Blocos</p><h1>Painel do professor e da coordenação</h1><p class="sub">Acompanhamento do jogo Beberibe em Blocos · 6º ano</p>
   <form data-f="entrar"><label>Chave de acesso<input type="password" name="chave" autocomplete="current-password" required></label>
   <label class="marcar"><input type="checkbox" name="lembrar"> Lembrar neste aparelho (só se ele for seu)</label>
   ${erro?`<p class="aviso">${esc(erro)}</p>`:''}<div class="acoes"><button class="forte">Entrar</button><button type="button" data-a="demo">Ver demonstração</button></div></form>
@@ -110,7 +110,7 @@ function desenhar(){
   const eu=E.eu,abas=eu.papel==='admin'?[['admin','Escolas']]:[...(eu.turmas.length?[['geral','Visão geral'],['questoes','Questões'],['alunos','Alunos']]:[]),['turma','Turma e códigos'],...(eu.papel==='coordenador'?[['escola','Escola e professores']]:[])];
   const filtro=eu.turmas.length&&E.aba!=='escola'&&E.aba!=='admin';
   app.innerHTML=`${E.demo?'<p class="aviso"><b>Demonstração.</b> Escola, alunos e respostas inventados. Nada do que você mudar aqui fica gravado.</p>':''}
-  <header><div><h1>${esc(eu.escola||'Beberibe em Blocos')}</h1><small>${esc(eu.nome)} · ${{admin:'administração',coordenador:'coordenação',professor:'professor(a)'}[eu.papel]}</small></div>
+  <header><div><p class="jogo">Beberibe em Blocos</p><h1>${esc(eu.escola||'Administração do painel')}</h1><small>${esc(eu.nome)} · ${{admin:'administração',coordenador:'coordenação',professor:'professor(a)'}[eu.papel]}</small></div>
   <div class="acoes" style="margin:0">${E.demo?'':'<button data-a="minhaChave">Trocar minha chave</button>'}<button data-a="sair">Sair</button></div></header>
   <nav>${abas.map(([k,n])=>`<button data-a="aba" data-v="${k}" class="${E.aba===k?'sel':''}"${E.aba===k?' aria-current="page"':''}>${n}</button>`).join('')}</nav>
   ${filtro?`<div class="filtros"><select data-m="turma" aria-label="Turma">${eu.turmas.map(t=>`<option value="${t.id}"${t.id===E.turma?' selected':''}>${esc(t.nome)} · ${esc(ANOS[t.ano]?.[0]||t.ano)}</option>`).join('')}${eu.turmas.length>1?`<option value="0"${E.turma?'':' selected'}>Todas as turmas</option>`:''}</select>

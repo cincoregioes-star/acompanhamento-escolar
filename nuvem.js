@@ -9,7 +9,7 @@ async chamar(funcao,dados={}){
   try{
     const r=await fetch(`${this.url}/rest/v1/rpc/${funcao}`,{method:'POST',headers:{apikey:this.chave,'Content-Type':'application/json'},body:JSON.stringify(dados),signal:corte.signal});
     const t=await r.text(),v=t?JSON.parse(t):null;
-    if(!r.ok)throw Object.assign(new Error(v?.message||'Erro no banco.'),{recusa:v?.code==='P0001'});
+    if(!r.ok)throw Object.assign(new Error(v?.message||'Erro no banco.'),{recusa:v?.code==='P0001',semFuncao:v?.code==='PGRST202'});
     return v;
   }finally{clearTimeout(espera);}
 }
