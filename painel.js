@@ -8,8 +8,8 @@ const ANOS={a6:['6º ano','ano6.js']};
 const DISC={por:'Português',mat:'Matemática',cie:'Ciências',his:'História',geo:'Geografia'};
 const PAINEL='https://cincoregioes-star.github.io/acompanhamento-escolar/';
 const SITE='https://cincoregioes-star.github.io/beberibe-em-blocos/';
-// TEMPORÁRIO: chave da escola fictícia, para testar com um toque. Deixe '' para tirar o botão.
-const TESTE='TESTE';
+// chave de uma escola de teste, para mostrar um botão de entrada com um toque; vazio esconde o botão
+const TESTE='';
 const MINIMO=5;               // com menos alunos que isso no tema, o painel não sugere medida
 const RETOMAR=50,REFORCO=70;  // % de acerto na primeira tentativa que separa as medidas
 
